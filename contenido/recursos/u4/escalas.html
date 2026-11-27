@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U4-02 · Escalas mínimas entre aeropuertos · IFCD32</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:1em;align-items:end;margin:.8em 0}
+.ctl label{display:flex;flex-direction:column}
+.ctl input[type=text]{width:6em;font-family:monospace;font-size:1.1em;text-transform:uppercase}
+.camino{font-family:monospace;font-size:1.3em;color:#1f4e79;margin:.5em 0}
+.capa{font-family:monospace;font-size:.9em;background:#f4f6f8;padding:.4em .7em;margin:.25em 0}
+table{border-collapse:collapse}td,th{padding:.2em .8em;border-bottom:1px solid #ddd;text-align:right}
+</style>
+</head>
+<body>
+<header><div class="cod">IFCD32 · Unidad 4 · U4-02 · Explora</div>
+<h1>Escalas mínimas entre aeropuertos</h1></header>
+<main>
+<p>La red de rutas de OpenFlights es un grafo dirigido: cada aeropuerto apunta a sus destinos
+directos. Escribe un origen y un destino y observa cómo la búsqueda en anchura explora el grafo
+capa a capa hasta encontrar el viaje con menos vuelos, como el método <code>escalas()</code> de la
+clase <code>RedRutas</code> del apartado 4.7 de la unidad 4.</p>
+<div class="ctl">
+<label>Origen<input type="text" id="o" value="LPA" maxlength="3" list="cods"></label>
+<label>Destino<input type="text" id="d" value="SYD" maxlength="3" list="cods"></label>
+<button type="button" id="b">Buscar</button>
+<datalist id="cods"></datalist>
+</div>
+<div id="out"><p>Cargando la red de rutas…</p></div>
+<h2>Alcance desde el origen</h2>
+<div id="alc"></div>
+<p class="preg">Solo se incluyen los aeropuertos con coordenadas en <code>airports.dat</code>, por
+lo que las cifras pueden diferir ligeramente de las de la unidad. Los vecinos se exploran en orden
+alfabético: si hay varios caminos igual de cortos, se muestra el primero en ese orden. La búsqueda
+minimiza el número de vuelos, no los kilómetros.</p>
+</main>
+<footer>Datos: OpenFlights (rutas de 2014), licencia ODbL. Recurso complementario del libro
+<em>Programación en Python</em> (IFCD32).</footer>
+<script>
+let A = null, G = null;
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+function bfs(o, d){
+  const previo = new Map([[o, null]]); let capa = [o], capas = [];
+  while(capa.length){
+    capas.push(capa.length);
+    if(previo.has(d)) break;
+    const sig = [];
+    for(const a of capa) for(const v of (G[a] || [])) if(!previo.has(v)){ previo.set(v, a); sig.push(v); }
+    capa = sig;
+  }
+  if(!previo.has(d)) return [null, capas];
+  const camino = []; let x = d; while(x !== null){ camino.push(x); x = previo.get(x); }
+  return [camino.reverse(), capas];
+}
+function alcance(o){
+  let nivel = new Set([o]); const vistos = new Set([o]); const filas = [];
+  for(let n = 1; n <= 4; n++){
+    const sig = new Set();
+    for(const a of nivel) for(const v of (G[a] || [])) if(!vistos.has(v)){ sig.add(v); vistos.add(v); }
+    nivel = sig; filas.push(`<tr><td>${n}</td><td>${vistos.size - 1}</td></tr>`);
+  }
+  return `<table><tr><th>Vuelos</th><th>Aeropuertos alcanzables</th></tr>${filas.join("")}</table>`;
+}
+function buscar(){
+  if(!G) return;
+  const o = document.getElementById("o").value.trim().toUpperCase();
+  const d = document.getElementById("d").value.trim().toUpperCase();
+  const out = document.getElementById("out");
+  if(!A[o] || !A[d]){ out.innerHTML = "<p>Escribe dos códigos IATA que existan en los datos.</p>"; return; }
+  const [camino, capas] = bfs(o, d);
+  let html = capas.map((n, i) => `<div class="capa">Capa ${i}: ${n} aeropuerto(s) nuevos</div>`).join("");
+  if(camino){
+    html += `<div class="camino">${camino.join(" → ")}</div><p>${camino.length - 1} vuelo(s): ` +
+      camino.map(c => `${c} = ${esc(A[c][1])} (${esc(A[c][2])})`).join("; ") + ".</p>";
+  } else html += "<p>No hay ningún camino en los datos.</p>";
+  out.innerHTML = html;
+  document.getElementById("alc").innerHTML = alcance(o);
+}
+fetch("../datos/red.json").then(r => r.json()).then(j => {
+  A = j.aer; G = j.red;
+  document.getElementById("cods").innerHTML = Object.keys(A).map(k => `<option value="${k}">`).join("");
+  buscar();
+});
+document.getElementById("b").addEventListener("click", buscar);
+for(const id of ["o","d"]) document.getElementById(id).addEventListener("keydown", e => { if(e.key === "Enter") buscar(); });
+</script>
+</body>
+</html>

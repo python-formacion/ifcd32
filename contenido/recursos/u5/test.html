@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U5-02 · Test de autoevaluación · IFCD32</title>
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<header><div class="cod">IFCD32 · Unidad 5 · U5-02 · Comprueba</div>
+<h1>Test de la Unidad 5</h1></header>
+<main>
+<p>Diez preguntas sobre la unidad. Al corregir verás la explicación y el apartado de la unidad donde
+repasarla. Tus respuestas no se guardan ni se envían a ningún sitio.</p>
+<form id="f"></form>
+<button type="button" id="b">Corregir</button>
+<p id="nota" class="res"></p>
+</main>
+<footer>Recurso complementario del libro <em>Programación en Python</em> (IFCD32).</footer>
+<script>
+const P=[
+ {q:"¿Por qué hay que indicar encoding='utf-8' al abrir un fichero?",
+  o:["Porque si no se usa la codificación del sistema, que varía entre equipos", "Porque si no el fichero no se abre", "Porque es más rápido", "No hace falta nunca"],c:0,
+  e:"Con otra codificación, los acentos salen alterados.",s:"5.1"},
+ {q:"¿Qué pasa al abrir con modo 'w' un fichero que ya existe?",
+  o:["Se borra su contenido", "Se añade al final", "Da un error", "Se abre en modo lectura"],c:0,
+  e:"Para añadir se usa 'a'; para crear sin sobrescribir, 'x'.",s:"5.1"},
+ {q:"¿Qué hace Path('datos') / 'routes.dat'?",
+  o:["Une las dos partes en una ruta", "Divide un número", "Da un error", "Borra el fichero"],c:0,
+  e:"pathlib usa el separador correcto en cada sistema.",s:"5.2"},
+ {q:"¿Por qué se abre un CSV con newline=''?",
+  o:["Para que el módulo csv gestione los saltos de línea", "Para que no tenga cabecera", "Para leerlo más rápido", "Para que no haya comillas"],c:0,
+  e:"Sin él, en Windows aparecen líneas en blanco.",s:"5.3"},
+ {q:"¿En qué se convierte una tupla al guardarla en JSON?",
+  o:["En una lista", "En una tupla", "En un texto", "No se puede guardar"],c:0,
+  e:"JSON no tiene tuplas ni conjuntos.",s:"5.4"},
+ {q:"¿Cuándo se ejecuta el bloque finally?",
+  o:["Siempre, haya error o no", "Solo si hay un error", "Solo si no hay error", "Nunca"],c:0,
+  e:"Es el sitio para liberar recursos.",s:"5.5"},
+ {q:"¿Qué hace raise NuevoError(...) from e?",
+  o:["Lanza una excepción nueva encadenada con la original", "Captura la excepción e", "Ignora el error", "Repite la excepción e"],c:0,
+  e:"La original queda en __cause__.",s:"5.5"},
+ {q:"¿Qué métodos debe tener un gestor de contexto?",
+  o:["__enter__ y __exit__", "__init__ y __del__", "__open__ y __close__", "__start__ y __stop__"],c:0,
+  e:"También se puede escribir con @contextmanager.",s:"5.6"},
+ {q:"¿Qué nivel de logging indica algo inesperado que no impide seguir?",
+  o:["WARNING", "DEBUG", "INFO", "CRITICAL"],c:0,
+  e:"ERROR indica el fallo de una operación.",s:"5.7"},
+ {q:"¿Cuántas rutas de OpenFlights tienen un aeropuerto que no figura en airports.dat?",
+  o:["729", "479", "11", "37 042"],c:0,
+  e:"479 son las rutas sin identificador de aerolínea.",s:"5.8"}
+];
+P.forEach((p,i)=>{const k=(i*3+1)%4;p.o=[...p.o.slice(k),...p.o.slice(0,k)];p.c=(p.c-k+4)%4});  // reparte la respuesta correcta
+const f=document.getElementById('f');
+P.forEach((p,i)=>{const d=document.createElement('div');d.className='preg';
+ d.innerHTML='<p>'+(i+1)+'. '+p.q+'</p>'+p.o.map((o,j)=>'<label><input type="radio" name="p'+i+'" value="'+j+'"> '+o+'</label>').join('')+'<div class="fb" id="fb'+i+'"></div>';
+ f.append(d)});
+document.getElementById('b').onclick=()=>{let ok=0;
+ P.forEach((p,i)=>{const s=f.querySelector('input[name=p'+i+']:checked');const fb=document.getElementById('fb'+i);
+  const bien=s&&+s.value===p.c;if(bien)ok++;
+  fb.innerHTML=(bien?'<span class="ok">Correcto.</span> ':'<span class="mal">'+(s?'No es correcto.':'Sin responder.')+'</span> Respuesta: '+p.o[p.c]+'. ')+p.e+' <em>Repasa el apartado '+p.s+'.</em>'});
+ document.getElementById('nota').textContent='Aciertos: '+ok+' de '+P.length;};
+</script>
+</body>
+</html>

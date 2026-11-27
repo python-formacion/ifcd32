@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U6-03 · Test de autoevaluación · IFCD32</title>
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<header><div class="cod">IFCD32 · Unidad 6 · U6-03 · Comprueba</div>
+<h1>Test de la Unidad 6</h1></header>
+<main>
+<p>Diez preguntas sobre la unidad. Al corregir verás la explicación y el apartado de la unidad donde
+repasarla. Tus respuestas no se guardan ni se envían a ningún sitio.</p>
+<form id="f"></form>
+<button type="button" id="b">Corregir</button>
+<p id="nota" class="res"></p>
+</main>
+<footer>Recurso complementario del libro <em>Programación en Python</em> (IFCD32).</footer>
+<script>
+const P=[
+ {q:"¿Quién propuso el modelo relacional?",
+  o:["Edgar F. Codd, en 1970", "Guido van Rossum", "Edsger Dijkstra", "Tim Berners-Lee"],c:0,
+  e:"Organiza los datos en tablas relacionadas por valores comunes.",s:"6.1"},
+ {q:"¿Qué es una clave ajena?",
+  o:["Una columna cuyos valores deben existir como clave primaria en otra tabla", "Una contraseña de la base de datos", "Una columna sin valores", "La primera columna de una tabla"],c:0,
+  e:"Impide guardar una ruta hacia un aeropuerto inexistente.",s:"6.1"},
+ {q:"¿Qué hay que activar en SQLite para que compruebe las claves ajenas?",
+  o:["PRAGMA foreign_keys = ON", "Nada, siempre las comprueba", "Un índice", "Una transacción"],c:0,
+  e:"Hay que hacerlo en cada conexión.",s:"6.2"},
+ {q:"¿Qué representa % en un patrón LIKE?",
+  o:["Cualquier secuencia de caracteres", "Un solo carácter", "Un número", "Un porcentaje"],c:0,
+  e:"_ representa un solo carácter.",s:"6.3"},
+ {q:"¿Qué filtra HAVING?",
+  o:["Los grupos formados con GROUP BY", "Las filas antes de agrupar", "Las columnas", "Las tablas"],c:0,
+  e:"WHERE filtra las filas.",s:"6.4"},
+ {q:"¿Qué devolvió la consulta concatenada con el texto x' OR '1'='1?",
+  o:["Los 6 072 aeropuertos", "Ninguna fila", "Un error", "Solo Gran Canaria"],c:0,
+  e:"Es una inyección de SQL; la parametrizada devolvió 0 filas.",s:"6.5"},
+ {q:"¿Cómo se evita la inyección de SQL?",
+  o:["Con consultas parametrizadas que pasan los valores aparte", "Quitando las comillas a mano", "Usando mayúsculas", "Con un índice"],c:0,
+  e:"Los valores nunca se interpretan como código SQL.",s:"6.5"},
+ {q:"¿Qué ocurre si falla una instrucción dentro de with con:?",
+  o:["Se deshacen todas las operaciones de la transacción", "Se guardan las que funcionaron", "Se cierra la base de datos", "Nada"],c:0,
+  e:"Es la atomicidad: todo o nada.",s:"6.6"},
+ {q:"¿Qué indica SCAN en un plan de consulta?",
+  o:["Un recorrido completo de la tabla", "Que se usa un índice", "Un error", "Que la tabla está vacía"],c:0,
+  e:"Con índice aparece SEARCH.",s:"6.7"},
+ {q:"¿Para qué sirve create_function()?",
+  o:["Para usar una función de Python dentro de las consultas SQL", "Para crear una tabla", "Para crear un índice", "Para abrir la base de datos"],c:0,
+  e:"Así se calcularon las distancias en SQL.",s:"6.8"}
+];
+P.forEach((p,i)=>{const k=(i*3+1)%4;p.o=[...p.o.slice(k),...p.o.slice(0,k)];p.c=(p.c-k+4)%4});  // reparte la respuesta correcta
+const f=document.getElementById('f');
+P.forEach((p,i)=>{const d=document.createElement('div');d.className='preg';
+ d.innerHTML='<p>'+(i+1)+'. '+p.q+'</p>'+p.o.map((o,j)=>'<label><input type="radio" name="p'+i+'" value="'+j+'"> '+o+'</label>').join('')+'<div class="fb" id="fb'+i+'"></div>';
+ f.append(d)});
+document.getElementById('b').onclick=()=>{let ok=0;
+ P.forEach((p,i)=>{const s=f.querySelector('input[name=p'+i+']:checked');const fb=document.getElementById('fb'+i);
+  const bien=s&&+s.value===p.c;if(bien)ok++;
+  fb.innerHTML=(bien?'<span class="ok">Correcto.</span> ':'<span class="mal">'+(s?'No es correcto.':'Sin responder.')+'</span> Respuesta: '+p.o[p.c]+'. ')+p.e+' <em>Repasa el apartado '+p.s+'.</em>'});
+ document.getElementById('nota').textContent='Aciertos: '+ok+' de '+P.length;};
+</script>
+</body>
+</html>

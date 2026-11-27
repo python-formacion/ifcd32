@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U2-02 · Test de autoevaluación · IFCD32</title>
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<header><div class="cod">IFCD32 · Unidad 2 · U2-02 · Comprueba</div>
+<h1>Test de la Unidad 2</h1></header>
+<main>
+<p>Diez preguntas sobre la unidad. Al corregir verás la explicación y el apartado de la unidad donde
+repasarla. Tus respuestas no se guardan ni se envían a ningún sitio.</p>
+<form id="f"></form>
+<button type="button" id="b">Corregir</button>
+<p id="nota" class="res"></p>
+</main>
+<footer>Recurso complementario del libro <em>Programación en Python</em> (IFCD32).</footer>
+<script>
+const P=[
+ {q:"¿Por qué los ficheros de OpenFlights se leen con el módulo csv y no con split(',')?",
+  o:["Porque algunos campos entre comillas contienen comas", "Porque split no funciona con números", "Porque son ficheros binarios", "Porque csv es más corto de escribir"],c:0,
+  e:"El módulo csv respeta las comillas.",s:"2.1"},
+ {q:"¿Qué devuelve 'LPA'[::-1]?",
+  o:["'APL'", "'LPA'", "'A'", "Un error"],c:0,
+  e:"Un paso negativo recorre la cadena al revés.",s:"2.2"},
+ {q:"¿Cuántos bytes ocupa la letra á en UTF-8?",
+  o:["2", "1", "3", "4"],c:0,
+  e:"La raya – ocupa tres.",s:"2.2"},
+ {q:"Tras b = a; b.append(1), ¿qué le pasa a la lista a?",
+  o:["También contiene el 1: a y b son la misma lista", "No cambia", "Da un error", "Se vacía"],c:0,
+  e:"Para copiar se usa a.copy().",s:"2.3"},
+ {q:"¿Qué crea realmente una tupla?",
+  o:["La coma", "Los paréntesis", "Los corchetes", "La palabra tuple"],c:0,
+  e:"('LPA') es una cadena; ('LPA',) es una tupla.",s:"2.4"},
+ {q:"¿Qué devuelve d.get('XYZ') si la clave no existe?",
+  o:["None", "Un KeyError", "0", "''"],c:0,
+  e:"Con d['XYZ'] sí se produciría un KeyError.",s:"2.5"},
+ {q:"¿Qué operación de conjuntos da los elementos que están en uno solo de los dos?",
+  o:["La diferencia simétrica, a ^ b", "La intersección, a & b", "La unión, a | b", "La diferencia, a - b"],c:0,
+  e:"Con las aerolíneas de LPA y TFN eran 28.",s:"2.6"},
+ {q:"¿Qué hace Counter(...).most_common(3)?",
+  o:["Devuelve los tres elementos más frecuentes con su número de apariciones", "Cuenta hasta tres", "Devuelve tres elementos al azar", "Ordena alfabéticamente"],c:0,
+  e:"Counter es un diccionario pensado para contar.",s:"2.7"},
+ {q:"En un patrón de match, ¿qué significa _?",
+  o:["Un comodín que encaja con cualquier valor", "Una variable llamada guion", "Un error", "El valor None"],c:0,
+  e:"Se suele usar como último caso.",s:"2.7"},
+ {q:"¿Qué aerolínea tenía más destinos desde Gran Canaria en los datos de 2014?",
+  o:["Ryanair", "Binter Canarias", "Iberia", "Norwegian"],c:0,
+  e:"26 destinos, frente a 15 de Binter y 11 de Iberia.",s:"2.8"}
+];
+P.forEach((p,i)=>{const k=(i*3+1)%4;p.o=[...p.o.slice(k),...p.o.slice(0,k)];p.c=(p.c-k+4)%4});  // reparte la respuesta correcta
+const f=document.getElementById('f');
+P.forEach((p,i)=>{const d=document.createElement('div');d.className='preg';
+ d.innerHTML='<p>'+(i+1)+'. '+p.q+'</p>'+p.o.map((o,j)=>'<label><input type="radio" name="p'+i+'" value="'+j+'"> '+o+'</label>').join('')+'<div class="fb" id="fb'+i+'"></div>';
+ f.append(d)});
+document.getElementById('b').onclick=()=>{let ok=0;
+ P.forEach((p,i)=>{const s=f.querySelector('input[name=p'+i+']:checked');const fb=document.getElementById('fb'+i);
+  const bien=s&&+s.value===p.c;if(bien)ok++;
+  fb.innerHTML=(bien?'<span class="ok">Correcto.</span> ':'<span class="mal">'+(s?'No es correcto.':'Sin responder.')+'</span> Respuesta: '+p.o[p.c]+'. ')+p.e+' <em>Repasa el apartado '+p.s+'.</em>'});
+ document.getElementById('nota').textContent='Aciertos: '+ok+' de '+P.length;};
+</script>
+</body>
+</html>

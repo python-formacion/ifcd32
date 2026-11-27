@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U6-02 · Consulta concatenada frente a parametrizada · IFCD32</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+.sql{font-family:monospace;font-size:1.05em;background:#f4f6f8;padding:.7em .9em;margin:.4em 0;white-space:pre-wrap;word-break:break-all}
+.dato{background:#d8f0d8}.codigo{background:#f8d0d0;font-weight:bold}
+.ej button{margin:.2em .3em .2em 0}
+input[type=text]{width:100%;max-width:32em;font-family:monospace;font-size:1.1em}
+.col{display:grid;grid-template-columns:1fr;gap:1em}@media(min-width:800px){.col{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="cod">IFCD32 · Unidad 6 · U6-02 · Explora</div>
+<h1>Consulta concatenada frente a parametrizada</h1></header>
+<main>
+<p>Escribe el nombre de una ciudad, o elige uno de los ejemplos, y compara las dos funciones del
+apartado 6.5 de la unidad 6. En <span class="dato">verde</span>, lo que la base de datos trata
+como un dato; en <span class="codigo">rojo</span>, el texto del usuario que acaba interpretándose
+como parte de la instrucción SQL.</p>
+<p><label>Texto del usuario<br><input type="text" id="t" value="Gran Canaria"></label></p>
+<p class="ej">Ejemplos:
+<button type="button" data-t="Gran Canaria">Gran Canaria</button>
+<button type="button" data-t="x' OR '1'='1">x' OR '1'='1</button>
+<button type="button" data-t="St. John's">St. John's</button>
+<button type="button" data-t="x' UNION SELECT nombre, pais FROM aerolineas --">UNION</button></p>
+<div class="col">
+<div><h2>buscar_mal() · f-string</h2><div id="mal" class="sql"></div><p id="malx"></p></div>
+<div><h2>buscar_bien() · parámetro <code>?</code></h2><div id="bien" class="sql"></div><p id="bienx"></p></div>
+</div>
+<p id="medido" class="preg"></p>
+</main>
+<footer>Recurso complementario del libro <em>Programación en Python</em> (IFCD32).</footer>
+<script>
+const BASE = "SELECT iata, nombre FROM aeropuertos WHERE ciudad = ";
+const MEDIDO = {"Gran Canaria": "1 fila con las dos funciones.",
+  "x' OR '1'='1": "buscar_mal(): 6 072 filas, todos los aeropuertos; buscar_bien(): 0 filas.",
+  "St. John's": "buscar_mal(): OperationalError, la consulta deja de ser SQL válido; buscar_bien(): 1 fila."};
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+function ver(){
+  const t = document.getElementById("t").value;
+  const i = t.indexOf("'");
+  let mal;
+  if(i < 0){
+    mal = esc(BASE) + `'<span class="dato">${esc(t)}</span>'`;
+    document.getElementById("malx").textContent = "Sin apóstrofos, el texto queda dentro de las comillas: de momento, la consulta es la esperada.";
+  } else {
+    mal = esc(BASE) + `'<span class="dato">${esc(t.slice(0, i))}</span>'<span class="codigo">${esc(t.slice(i + 1))}</span>'`;
+    document.getElementById("malx").textContent = "El apóstrofo cierra la cadena antes de tiempo: lo que sigue ya no es un dato, sino SQL. Según lo que se escriba, la consulta cambia de significado o deja de ser válida.";
+  }
+  document.getElementById("mal").innerHTML = mal;
+  document.getElementById("bien").innerHTML = esc(BASE) + "?\n\nparámetros: (" + `<span class="dato">${esc(JSON.stringify(t))}</span>` + ",)";
+  document.getElementById("bienx").textContent = "El texto viaja aparte y la base de datos lo compara entero con la columna ciudad, sea cual sea su contenido.";
+  document.getElementById("medido").textContent = MEDIDO[t] ? "Resultado medido en el listado de la unidad: " + MEDIDO[t] : "";
+}
+document.getElementById("t").addEventListener("input", ver);
+document.querySelectorAll(".ej button").forEach(b => b.addEventListener("click", () => { document.getElementById("t").value = b.dataset.t; ver(); }));
+ver();
+</script>
+</body>
+</html>

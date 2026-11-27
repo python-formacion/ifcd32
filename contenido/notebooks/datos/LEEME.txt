@@ -1,0 +1,3 @@
+Ficheros airports.dat, airlines.dat, routes.dat y countries.dat de OpenFlights
+(https://openflights.org/data), tal como se publican; base de rutas a junio de 2014.
+Licencia: Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/

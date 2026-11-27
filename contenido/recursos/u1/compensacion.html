@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U1-02 · Distancia y compensación de un vuelo · IFCD32</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:1em;align-items:end;margin:.8em 0}
+.ctl label{display:flex;flex-direction:column;font-size:.95em}
+.ctl input[type=text]{width:6em;font-family:monospace;font-size:1.1em;text-transform:uppercase}
+.paso{font-family:monospace;background:#f4f6f8;padding:.6em .8em;margin:.3em 0;white-space:pre-wrap}
+.grande{font-size:1.6em;font-weight:bold;color:#1f4e79}
+</style>
+</head>
+<body>
+<header><div class="cod">IFCD32 · Unidad 1 · U1-02 · Explora</div>
+<h1>Distancia y compensación de un vuelo</h1></header>
+<main>
+<p>Escribe los códigos IATA de dos aeropuertos (por ejemplo, <code>LPA</code> y <code>MAD</code>),
+indica el retraso a la llegada y comprueba paso a paso la fórmula del semiverseno y la regla del
+artículo 7 del Reglamento (CE) n.º 261/2004, con la interpretación del Tribunal de Justicia de la UE
+para los retrasos de tres horas o más, como en los apartados 1.6 y 1.7 de la unidad 1.</p>
+<div class="ctl">
+<label>Origen<input type="text" id="o" value="LPA" maxlength="3" list="cods"></label>
+<label>Destino<input type="text" id="d" value="MAD" maxlength="3" list="cods"></label>
+<label>Retraso (horas)<input type="number" id="h" value="4.5" min="0" step="0.5"></label>
+<datalist id="cods"></datalist>
+</div>
+<div id="out"><p>Cargando los datos de aeropuertos…</p></div>
+<p class="preg">El cálculo trata la Tierra como una esfera de 6 371 km de radio. Un vuelo se
+considera intracomunitario si los dos aeropuertos están en un Estado miembro de la UE. El
+reglamento se aplica a los vuelos que salen de la UE y a los que llegan a ella en una aerolínea
+comunitaria, y admite excepciones (circunstancias extraordinarias, reducción del 50 % con
+transporte alternativo) que esta herramienta no tiene en cuenta: es un recurso didáctico, no un
+asesoramiento jurídico.</p>
+</main>
+<footer>Datos: OpenFlights (rutas de 2014), licencia ODbL. Recurso complementario del libro
+<em>Programación en Python</em> (IFCD32).</footer>
+<script>
+const UE = new Set(["Austria","Belgium","Bulgaria","Croatia","Cyprus","Czech Republic","Denmark",
+"Estonia","Finland","France","Germany","Greece","Hungary","Ireland","Italy","Latvia","Lithuania",
+"Luxembourg","Malta","Netherlands","Poland","Portugal","Romania","Slovakia","Slovenia","Spain","Sweden"]);
+let A = null;
+const rad = g => g * Math.PI / 180;
+function f(x, n){ return x.toLocaleString("es-ES", {minimumFractionDigits:n, maximumFractionDigits:n}); }
+function calcular(){
+  if(!A) return;
+  const o = document.getElementById("o").value.trim().toUpperCase();
+  const d = document.getElementById("d").value.trim().toUpperCase();
+  const h = parseFloat(document.getElementById("h").value) || 0;
+  const out = document.getElementById("out");
+  if(!A[o] || !A[d]){ out.innerHTML = "<p>Escribe dos códigos IATA que existan en los datos.</p>"; return; }
+  const [n1,c1,p1,la1,lo1] = A[o], [n2,c2,p2,la2,lo2] = A[d];
+  const f1 = rad(la1), f2 = rad(la2), df = rad(la2-la1), dl = rad(lo2-lo1);
+  const a = Math.sin(df/2)**2 + Math.cos(f1)*Math.cos(f2)*Math.sin(dl/2)**2;
+  const km = 2*6371*Math.asin(Math.sqrt(a));
+  const ue = UE.has(p1) && UE.has(p2);
+  let eur, porque;
+  if(h < 3){ eur = 0; porque = "retraso inferior a 3 horas"; }
+  else if(km <= 1500){ eur = 250; porque = "hasta 1 500 km"; }
+  else if(ue){ eur = 400; porque = "intracomunitario de más de 1 500 km"; }
+  else if(km <= 3500){ eur = 400; porque = "entre 1 500 y 3 500 km"; }
+  else { eur = 600; porque = "más de 3 500 km y no intracomunitario"; }
+  const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+  out.innerHTML =
+   `<p><b>${o}</b> ${esc(n1)} (${esc(c1)}, ${esc(p1)})<br><b>${d}</b> ${esc(n2)} (${esc(c2)}, ${esc(p2)})</p>`+
+   `<div class="paso">φ1 = ${f(la1,4)}°, λ1 = ${f(lo1,4)}°   φ2 = ${f(la2,4)}°, λ2 = ${f(lo2,4)}°</div>`+
+   `<div class="paso">a = sin²(Δφ/2) + cos φ1 · cos φ2 · sin²(Δλ/2) = ${f(a,8)}</div>`+
+   `<div class="paso">d = 2 · 6 371 · arcsin(√a) = ${f(km,1)} km  (${f(km/1.852,1)} millas náuticas)</div>`+
+   `<p>¿Intracomunitario? <b>${ue ? "sí" : "no"}</b>. Tramo: ${porque}.</p>`+
+   `<p class="grande">${eur} €</p>`;
+}
+fetch("../datos/red.json").then(r => r.json()).then(j => {
+  A = j.aer;
+  document.getElementById("cods").innerHTML = Object.keys(A).map(k => `<option value="${k}">`).join("");
+  calcular();
+});
+for(const id of ["o","d","h"]) document.getElementById(id).addEventListener("input", calcular);
+</script>
+</body>
+</html>

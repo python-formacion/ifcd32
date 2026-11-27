@@ -1,0 +1,19 @@
+codigo;tipo;titulo;destino
+u1-01;ejecuta;Tipos, operadores y distancias entre aeropuertos;lab/notebooks/index.html?path=u1/introduccion.ipynb
+u1-02;explora;Distancia y compensación de un vuelo;recursos/u1/compensacion.html
+u1-03;compruebalo;Test de la unidad 1;recursos/u1/test.html
+u2-01;ejecuta;Cadenas y colecciones con OpenFlights;lab/notebooks/index.html?path=u2/colecciones.ipynb
+u2-02;compruebalo;Test de la unidad 2;recursos/u2/test.html
+u3-01;ejecuta;Funciones, módulos y generadores;lab/notebooks/index.html?path=u3/funciones.ipynb
+u3-02;compruebalo;Test de la unidad 3;recursos/u3/test.html
+u4-01;ejecuta;Clases, herencia y el grafo de rutas;lab/notebooks/index.html?path=u4/clases.ipynb
+u4-02;explora;Escalas mínimas entre aeropuertos;recursos/u4/escalas.html
+u4-03;compruebalo;Test de la unidad 4;recursos/u4/test.html
+u5-01;ejecuta;Ficheros, excepciones y registro;lab/notebooks/index.html?path=u5/ficheros.ipynb
+u5-02;compruebalo;Test de la unidad 5;recursos/u5/test.html
+u6-01;ejecuta;SQLite con las rutas de OpenFlights;lab/notebooks/index.html?path=u6/sqlite.ipynb
+u6-02;explora;Consulta concatenada frente a parametrizada;recursos/u6/inyeccion.html
+u6-03;compruebalo;Test de la unidad 6;recursos/u6/test.html
+u7-01;explora;Anatomía de una petición HTTP;recursos/u7/http.html
+u7-02;ejecuta;WSGI, formularios y JSON;lab/notebooks/index.html?path=u7/web.ipynb
+u7-03;compruebalo;Test de la unidad 7;recursos/u7/test.html

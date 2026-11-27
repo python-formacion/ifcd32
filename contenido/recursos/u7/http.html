@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U7-01 · Anatomía de una petición HTTP · IFCD32</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:1em;align-items:end;margin:.8em 0}
+.ctl label{display:flex;flex-direction:column}
+.ctl input[type=text]{font-family:monospace;font-size:1.05em}
+pre{background:#f4f6f8;padding:.7em .9em;white-space:pre-wrap;word-break:break-all;font-size:.95em}
+.col{display:grid;grid-template-columns:1fr;gap:1em}@media(min-width:800px){.col{grid-template-columns:1fr 1fr}}
+.l1{color:#1f4e79;font-weight:bold}.cab{color:#555}.cue{color:#2a7a2a}
+</style>
+</head>
+<body>
+<header><div class="cod">IFCD32 · Unidad 7 · U7-01 · Explora</div>
+<h1>Anatomía de una petición HTTP</h1></header>
+<main>
+<p>Rellena el formulario como si lo enviara un navegador y observa tres vistas de la misma
+petición: el texto que viaja por la red según HTTP/1.1, las variables de entorno que recibiría
+un programa CGI y el diccionario <code>environ</code> que recibiría una aplicación WSGI, como en
+los apartados 7.1 a 7.3 de la unidad 7.</p>
+<div class="ctl">
+<label>Método<select id="m"><option>GET</option><option>POST</option></select></label>
+<label>Ruta<input type="text" id="r" value="/destinos" size="14"></label>
+<label>Campo<input type="text" id="k" value="origen" size="10"></label>
+<label>Valor<input type="text" id="v" value="LPA" size="18"></label>
+</div>
+<p class="ej">Prueba valores con espacios, acentos o símbolos: <code>María José</code>,
+<code>&lt;b&gt;x&lt;/b&gt;</code>, <code>a&amp;b=c</code>.</p>
+<h2>1 · El mensaje HTTP</h2>
+<pre id="http"></pre>
+<div class="col">
+<div><h2>2 · Variables de entorno CGI</h2><pre id="cgi"></pre></div>
+<div><h2>3 · <code>environ</code> de WSGI</h2><pre id="wsgi"></pre></div>
+</div>
+<p class="preg">La codificación de la cadena de consulta sigue la de los formularios HTML: los
+espacios se convierten en <code>+</code> y los demás caracteres reservados o no ingleses, en
+<code>%</code> seguido de sus bytes UTF-8 en hexadecimal. <code>urllib.parse.parse_qs()</code> deshace
+esta codificación en el servidor.</p>
+</main>
+<footer>Recurso complementario del libro <em>Programación en Python</em> (IFCD32).</footer>
+<script>
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const cod = s => encodeURIComponent(s).replace(/%20/g, "+").replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+function ver(){
+  const m = document.getElementById("m").value, r = document.getElementById("r").value || "/";
+  const q = cod(document.getElementById("k").value) + "=" + cod(document.getElementById("v").value);
+  const get = m === "GET", bytes = new TextEncoder().encode(q).length;
+  let h = `<span class="l1">${m} ${esc(r)}${get ? "?" + esc(q) : ""} HTTP/1.1</span>\n<span class="cab">Host: ejemplo.org\nUser-Agent: Mozilla/5.0\nAccept: text/html`;
+  if(!get) h += `\nContent-Type: application/x-www-form-urlencoded\nContent-Length: ${bytes}`;
+  h += `</span>\n` + (get ? "" : `\n<span class="cue">${esc(q)}</span>`);
+  document.getElementById("http").innerHTML = h;
+  const comun = `REQUEST_METHOD=${m}\nSCRIPT_NAME=${esc(r)}\nQUERY_STRING=${get ? esc(q) : ""}\nSERVER_PROTOCOL=HTTP/1.1\nHTTP_HOST=ejemplo.org`;
+  document.getElementById("cgi").innerHTML = comun + (get ? "" : `\nCONTENT_TYPE=application/x-www-form-urlencoded\nCONTENT_LENGTH=${bytes}\n\n(entrada estándar: ${esc(q)})`);
+  document.getElementById("wsgi").innerHTML = `{"REQUEST_METHOD": "${m}",\n "PATH_INFO": "${esc(r)}",\n "QUERY_STRING": "${get ? esc(q) : ""}",\n "HTTP_HOST": "ejemplo.org",` +
+    (get ? "" : `\n "CONTENT_LENGTH": "${bytes}",`) + `\n "wsgi.input": &lt;flujo con ${get ? 0 : bytes} bytes&gt;,\n ...}`;
+}
+for(const id of ["m","r","k","v"]) document.getElementById(id).addEventListener("input", ver);
+ver();
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U3-02 · Test de autoevaluación · IFCD32</title>
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<header><div class="cod">IFCD32 · Unidad 3 · U3-02 · Comprueba</div>
+<h1>Test de la Unidad 3</h1></header>
+<main>
+<p>Diez preguntas sobre la unidad. Al corregir verás la explicación y el apartado de la unidad donde
+repasarla. Tus respuestas no se guardan ni se envían a ningún sitio.</p>
+<form id="f"></form>
+<button type="button" id="b">Corregir</button>
+<p id="nota" class="res"></p>
+</main>
+<footer>Recurso complementario del libro <em>Programación en Python</em> (IFCD32).</footer>
+<script>
+const P=[
+ {q:"¿Qué devuelve una función que no tiene return?",
+  o:["None", "0", "Una cadena vacía", "Un error"],c:0,
+  e:"Toda función devuelve algo.",s:"3.1"},
+ {q:"¿Qué devuelve en realidad return 'medio', 400?",
+  o:["Una tupla", "Dos valores independientes", "Una lista", "Un diccionario"],c:0,
+  e:"La llamada puede desempaquetarla en dos variables.",s:"3.1"},
+ {q:"¿Por qué es peligroso def f(lista=[])?",
+  o:["Porque el valor por defecto se crea una sola vez y se comparte entre llamadas", "Porque es un error de sintaxis", "Porque las listas no pueden ser parámetros", "No es peligroso"],c:0,
+  e:"Se usa None y se crea la lista dentro.",s:"3.2"},
+ {q:"¿Qué indica un * aislado en la lista de parámetros?",
+  o:["Que los parámetros posteriores solo se pueden pasar por nombre", "Que la función acepta cualquier argumento", "Que el parámetro es obligatorio", "Que se multiplica"],c:0,
+  e:"La barra / indica lo contrario: solo por posición.",s:"3.2"},
+ {q:"¿En qué orden busca Python un nombre?",
+  o:["Local, englobante, global y predefinido (LEGB)", "Global, local, predefinido", "Predefinido, global, local", "Solo en el ámbito global"],c:0,
+  e:"Es la regla LEGB.",s:"3.3"},
+ {q:"¿Qué es una lambda?",
+  o:["Una función anónima de una sola expresión", "Un tipo de bucle", "Una variable global", "Un módulo"],c:0,
+  e:"Se usa, por ejemplo, como key de sorted().",s:"3.4"},
+ {q:"¿Qué necesita toda función recursiva?",
+  o:["Un caso base que se resuelva sin volver a llamarse", "Un bucle while", "Una variable global", "Al menos dos parámetros"],c:0,
+  e:"Sin caso base, Python lanza RecursionError.",s:"3.5"},
+ {q:"¿Por qué un generador ahorra memoria?",
+  o:["Porque produce los valores uno a uno sin guardarlos todos", "Porque comprime los datos", "Porque usa el disco", "No ahorra memoria"],c:0,
+  e:"El de un millón de cuadrados ocupaba 208 bytes.",s:"3.6"},
+ {q:"¿Cuánto vale __name__ cuando un módulo se ejecuta directamente?",
+  o:["'__main__'", "El nombre del fichero", "None", "'modulo'"],c:0,
+  e:"Al importarlo vale el nombre del módulo.",s:"3.7"},
+ {q:"¿Cuál era la ruta más larga del fichero de OpenFlights?",
+  o:["Sídney-Dallas, más de 13 800 km", "Madrid-Nueva York", "Gran Canaria-Sídney", "Atlanta-Johannesburgo, 15 000 km"],c:0,
+  e:"La registraban American Airlines y Qantas.",s:"3.8"}
+];
+P.forEach((p,i)=>{const k=(i*3+1)%4;p.o=[...p.o.slice(k),...p.o.slice(0,k)];p.c=(p.c-k+4)%4});  // reparte la respuesta correcta
+const f=document.getElementById('f');
+P.forEach((p,i)=>{const d=document.createElement('div');d.className='preg';
+ d.innerHTML='<p>'+(i+1)+'. '+p.q+'</p>'+p.o.map((o,j)=>'<label><input type="radio" name="p'+i+'" value="'+j+'"> '+o+'</label>').join('')+'<div class="fb" id="fb'+i+'"></div>';
+ f.append(d)});
+document.getElementById('b').onclick=()=>{let ok=0;
+ P.forEach((p,i)=>{const s=f.querySelector('input[name=p'+i+']:checked');const fb=document.getElementById('fb'+i);
+  const bien=s&&+s.value===p.c;if(bien)ok++;
+  fb.innerHTML=(bien?'<span class="ok">Correcto.</span> ':'<span class="mal">'+(s?'No es correcto.':'Sin responder.')+'</span> Respuesta: '+p.o[p.c]+'. ')+p.e+' <em>Repasa el apartado '+p.s+'.</em>'});
+ document.getElementById('nota').textContent='Aciertos: '+ok+' de '+P.length;};
+</script>
+</body>
+</html>

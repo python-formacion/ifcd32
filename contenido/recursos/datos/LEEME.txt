@@ -1,0 +1,5 @@
+red.json: aeropuertos con código IATA y pares origen-destino (sin repetir) extraídos de
+OpenFlights (https://openflights.org/data), base de rutas a junio de 2014.
+Los datos de OpenFlights se distribuyen con la licencia Open Database License (ODbL) 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+Este fichero es una base de datos derivada y se distribuye con la misma licencia.

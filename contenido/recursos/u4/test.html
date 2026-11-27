@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U4-03 · Test de autoevaluación · IFCD32</title>
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<header><div class="cod">IFCD32 · Unidad 4 · U4-03 · Comprueba</div>
+<h1>Test de la Unidad 4</h1></header>
+<main>
+<p>Diez preguntas sobre la unidad. Al corregir verás la explicación y el apartado de la unidad donde
+repasarla. Tus respuestas no se guardan ni se envían a ningún sitio.</p>
+<form id="f"></form>
+<button type="button" id="b">Corregir</button>
+<p id="nota" class="res"></p>
+</main>
+<footer>Recurso complementario del libro <em>Programación en Python</em> (IFCD32).</footer>
+<script>
+const P=[
+ {q:"¿Qué es self en un método?",
+  o:["El propio objeto con el que se llama al método", "La clase", "El módulo", "Una variable global"],c:0,
+  e:"lpa.distancia_a(mad) equivale a Aeropuerto.distancia_a(lpa, mad).",s:"4.1"},
+ {q:"¿Qué diferencia hay entre un atributo de clase y uno de instancia?",
+  o:["El de clase es compartido por todos los objetos; el de instancia es propio de cada uno", "Ninguna", "El de instancia es inmutable", "El de clase no se puede leer"],c:0,
+  e:"Aeropuerto.total contaba los objetos creados.",s:"4.1"},
+ {q:"¿Para qué sirve @property?",
+  o:["Para que un método se use como un atributo, calculado o validado", "Para crear una clase", "Para heredar", "Para borrar atributos"],c:0,
+  e:"Con @x.setter se controla la asignación.",s:"4.2"},
+ {q:"¿Qué hace super().__init__(...)?",
+  o:["Ejecuta el inicializador de la clase padre", "Crea una clase nueva", "Borra el objeto", "Llama al método de la clase hija"],c:0,
+  e:"Así se reutiliza su código en lugar de copiarlo.",s:"4.3"},
+ {q:"¿Qué es el polimorfismo?",
+  o:["Que el mismo código funcione con objetos de distintas clases, cada uno a su manera", "Que una clase tenga muchos atributos", "Que un objeto cambie de clase", "Que una función tenga muchos parámetros"],c:0,
+  e:"print(v) llamaba al __str__ de cada vuelo.",s:"4.3"},
+ {q:"Según el Tribunal de Justicia de la UE, ¿qué distancia cuenta en un vuelo con escala?",
+  o:["La directa entre el origen y el destino final", "La suma de los tramos", "La del tramo más largo", "La del primer tramo"],c:0,
+  e:"Sentencia Bossen, de 2017.",s:"4.3"},
+ {q:"¿Qué método especial se ejecuta con len(x)?",
+  o:["__len__", "__size__", "__count__", "__getitem__"],c:0,
+  e:"Itinerario devolvía el número de vuelos.",s:"4.4"},
+ {q:"¿Qué consigue @dataclass(frozen=True)?",
+  o:["Objetos inmutables que pueden ir en un conjunto", "Una clase más rápida", "Una clase abstracta", "Un objeto vacío"],c:0,
+  e:"Además genera __init__, __repr__ y __eq__.",s:"4.5"},
+ {q:"¿Qué ocurre al intentar crear un objeto de una clase abstracta?",
+  o:["Se produce un TypeError", "Se crea un objeto vacío", "Se crea un objeto de la primera subclase", "Nada"],c:0,
+  e:"Solo se instancian las subclases que implementan los métodos abstractos.",s:"4.6"},
+ {q:"¿Qué garantiza la búsqueda en anchura?",
+  o:["Encontrar el camino con menos vuelos", "Encontrar el camino más corto en kilómetros", "Encontrar el más barato", "Recorrer el grafo al azar"],c:0,
+  e:"Para la distancia haría falta el algoritmo de Dijkstra.",s:"4.7"}
+];
+P.forEach((p,i)=>{const k=(i*3+1)%4;p.o=[...p.o.slice(k),...p.o.slice(0,k)];p.c=(p.c-k+4)%4});  // reparte la respuesta correcta
+const f=document.getElementById('f');
+P.forEach((p,i)=>{const d=document.createElement('div');d.className='preg';
+ d.innerHTML='<p>'+(i+1)+'. '+p.q+'</p>'+p.o.map((o,j)=>'<label><input type="radio" name="p'+i+'" value="'+j+'"> '+o+'</label>').join('')+'<div class="fb" id="fb'+i+'"></div>';
+ f.append(d)});
+document.getElementById('b').onclick=()=>{let ok=0;
+ P.forEach((p,i)=>{const s=f.querySelector('input[name=p'+i+']:checked');const fb=document.getElementById('fb'+i);
+  const bien=s&&+s.value===p.c;if(bien)ok++;
+  fb.innerHTML=(bien?'<span class="ok">Correcto.</span> ':'<span class="mal">'+(s?'No es correcto.':'Sin responder.')+'</span> Respuesta: '+p.o[p.c]+'. ')+p.e+' <em>Repasa el apartado '+p.s+'.</em>'});
+ document.getElementById('nota').textContent='Aciertos: '+ok+' de '+P.length;};
+</script>
+</body>
+</html>

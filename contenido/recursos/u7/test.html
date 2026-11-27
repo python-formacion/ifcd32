@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U7-03 · Test de autoevaluación · IFCD32</title>
+<link rel="stylesheet" href="../estilo.css">
+</head>
+<body>
+<header><div class="cod">IFCD32 · Unidad 7 · U7-03 · Comprueba</div>
+<h1>Test de la Unidad 7</h1></header>
+<main>
+<p>Diez preguntas sobre la unidad. Al corregir verás la explicación y el apartado de la unidad donde
+repasarla. Tus respuestas no se guardan ni se envían a ningún sitio.</p>
+<form id="f"></form>
+<button type="button" id="b">Corregir</button>
+<p id="nota" class="res"></p>
+</main>
+<footer>Recurso complementario del libro <em>Programación en Python</em> (IFCD32).</footer>
+<script>
+const P=[
+ {q:"¿Qué significa que HTTP sea un protocolo sin estado?",
+  o:["Que cada petición se entiende por sí sola, sin recordar las anteriores", "Que no tiene códigos de estado", "Que no cifra los datos", "Que solo admite GET"],c:0,
+  e:"Las cookies se añadieron para mantener sesiones.",s:"7.1"},
+ {q:"¿Qué familia de códigos indica un error del cliente?",
+  o:["4xx", "2xx", "3xx", "5xx"],c:0,
+  e:"404 Not Found es el más conocido.",s:"7.1"},
+ {q:"¿Cómo recibe un programa CGI los datos de la petición?",
+  o:["En variables de entorno y, si hay cuerpo, por la entrada estándar", "En un fichero JSON", "En una base de datos", "Por un parámetro de una función"],c:0,
+  e:"Lo formaliza el RFC 3875.",s:"7.2"},
+ {q:"¿Por qué se abandonó CGI?",
+  o:["Porque lanza un proceso nuevo en cada petición", "Porque solo funcionaba con Python", "Porque no permitía HTML", "Porque era inseguro por definición"],c:0,
+  e:"WSGI mantiene la aplicación cargada en memoria.",s:"7.2"},
+ {q:"¿En qué versión de Python se eliminó el módulo cgi?",
+  o:["3.13", "3.0", "3.10", "Sigue disponible"],c:0,
+  e:"Lo retiró el PEP 594; quedó obsoleto en 3.11.",s:"7.2"},
+ {q:"¿Qué recibe una aplicación WSGI?",
+  o:["Un diccionario environ y una función start_response", "Un objeto request", "La URL como cadena", "Un socket"],c:0,
+  e:"Devuelve el cuerpo como una secuencia de bytes.",s:"7.3"},
+ {q:"¿Qué método de formulario es adecuado para una búsqueda?",
+  o:["GET", "POST", "DELETE", "PUT"],c:0,
+  e:"POST se reserva para operaciones que cambian datos.",s:"7.4"},
+ {q:"¿Qué hace html.escape('<b>')?",
+  o:["Devuelve '&lt;b&gt;'", "Elimina la etiqueta", "Devuelve '<b>'", "Da un error"],c:0,
+  e:"Así el navegador muestra el texto sin interpretarlo.",s:"7.4"},
+ {q:"¿Qué es el cross-site scripting (XSS)?",
+  o:["Insertar código que el navegador de otra persona ejecuta en una página", "Un ataque a la base de datos", "Un error de HTTP", "Un tipo de servidor"],c:0,
+  e:"Se evita escapando los datos antes de insertarlos en HTML.",s:"7.4"},
+ {q:"¿Qué lanza urlopen() cuando el servidor responde con un 404?",
+  o:["HTTPError", "ValueError", "Nada: devuelve None", "KeyError"],c:0,
+  e:"Su atributo code guarda el código.",s:"7.5"}
+];
+P.forEach((p,i)=>{const k=(i*3+1)%4;p.o=[...p.o.slice(k),...p.o.slice(0,k)];p.c=(p.c-k+4)%4});  // reparte la respuesta correcta
+const f=document.getElementById('f');
+P.forEach((p,i)=>{const d=document.createElement('div');d.className='preg';
+ d.innerHTML='<p>'+(i+1)+'. '+p.q+'</p>'+p.o.map((o,j)=>'<label><input type="radio" name="p'+i+'" value="'+j+'"> '+o+'</label>').join('')+'<div class="fb" id="fb'+i+'"></div>';
+ f.append(d)});
+document.getElementById('b').onclick=()=>{let ok=0;
+ P.forEach((p,i)=>{const s=f.querySelector('input[name=p'+i+']:checked');const fb=document.getElementById('fb'+i);
+  const bien=s&&+s.value===p.c;if(bien)ok++;
+  fb.innerHTML=(bien?'<span class="ok">Correcto.</span> ':'<span class="mal">'+(s?'No es correcto.':'Sin responder.')+'</span> Respuesta: '+p.o[p.c]+'. ')+p.e+' <em>Repasa el apartado '+p.s+'.</em>'});
+ document.getElementById('nota').textContent='Aciertos: '+ok+' de '+P.length;};
+</script>
+</body>
+</html>
